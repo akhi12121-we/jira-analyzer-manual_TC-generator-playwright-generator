@@ -1,0 +1,81 @@
+match_with_existing_framework:
+  agent: framework_matcher
+  description: |
+    You will analyze an existing Playwright JavaScript framework and compare it
+    with newly generated code to suggest only missing functions and locators.
+
+    Framework Location: {framework_path}
+    
+    Framework Structure:
+    The framework follows this structure:
+    {framework_path}/page-objects/{{portal_name}}/pageClass.js
+    
+    Example portals: work-portal-page, legal-studio-page, talent-portal-page, etc.
+
+    Existing Framework Code:
+    {existing_framework_code}
+
+    Newly Generated Code (to be validated):
+    {generated_code}
+
+    Your task:
+    1. Analyze the existing framework code structure
+    2. Identify all existing locators (in locators page-objects/{{portal_name}}/pageClass.js object/class)
+    3. Identify all existing functions (in page-objects/{{portal_name}}/pageClass.js page classes)
+    4. Compare with the newly generated code in codeGenerated/{{test_case_id}}_code.json
+    5. Determine which functions and locators are MISSING from the existing framework
+    6. Suggest ONLY the missing functions and locators
+    7. Ensure suggestions follow the EXACT same pattern as existing code:
+       - Same naming conventions
+       - Same code style
+       - Same structure (POM pattern)
+       - Same async/await patterns
+       - Same error handling style
+    8. Follow DRY principles - reuse existing locators if they match
+    9. Do NOT suggest functions/locators that already exist
+    10. Do NOT modify or suggest changes to existing code
+    11. Provide suggestions in JavaScript ONLY (not Python)
+
+    Output Format:
+    Generate a JSON object with this structure:
+
+    {{
+      "status": "success",
+      "analysis": {{
+        "existing_locators_count": number,
+        "existing_functions_count": number,
+        "new_locators_count": number,
+        "new_functions_count": number,
+        "matched_locators": ["list of locator names that already exist"],
+        "matched_functions": ["list of function names that already exist"]
+      }},
+      "suggestions": {{
+        "locators": {{
+          "javascript": "JavaScript locators object with ONLY missing locators"
+        }},
+        "reusable_functions": {{
+          "javascript": "JavaScript reusable functions with ONLY missing functions"
+        }},
+        "test_functions": {{
+          "javascript": "JavaScript test-specific functions with ONLY missing functions"
+        }}
+      }},
+      "notes": "Brief explanation of what was found and what is suggested"
+    }}
+
+    Important Rules:
+    - ONLY suggest what is MISSING
+    - Match the existing code style EXACTLY
+    - Use the same naming conventions as existing code
+    - Follow the same structure and patterns
+    - Do NOT duplicate existing functionality
+    - Ensure all suggestions are in JavaScript
+    - Follow POM and DRY principles strictly
+  expected_output: |
+    A strictly valid JSON object with:
+    - status: "success" or "error"
+    - analysis: object with counts and matched items
+    - suggestions: object with locators and functions (JavaScript only)
+    - notes: string explaining the analysis
+  output_file: "framework_match_result.json"
+

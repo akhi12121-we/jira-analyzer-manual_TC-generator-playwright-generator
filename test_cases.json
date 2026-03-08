@@ -1,0 +1,19 @@
+{
+  "Thought": "I now can give a great answer",
+  "status": "needs_more_info",
+  "notes": "The Jira story is missing critical acceptance criteria and scope details required to design reliable test cases. Specifically, we need the rule scope (global vs per-tenant), the exact flows/endpoints to enforce the rule, expected user/API messages and status codes, normalization/case-sensitivity rules, admin/override behavior, SSO handling, and environments/test data guidance. Answering the questions below will allow creation of thorough positive, negative, boundary, and error-handling test cases.",
+  "questions": [
+    "What is the explicit acceptance criteria? (e.g., system must prevent creation of a second user with an existing email and show X error message).",
+    "Should email uniqueness be enforced globally across the entire system, per-tenant/customer, or per-organization? Explain the scope.",
+    "Which user actions/endpoints should enforce this rule? (e.g., user self-registration, admin create user, update email, API endpoints, bulk import).",
+    "What is the expected user-facing error message or response and HTTP status/code for API calls when a duplicate email is attempted?",
+    "How should case sensitivity, whitespace, and normalization be handled? (e.g., 'User@Email.com' = 'user@email.com', trim leading/trailing spaces).",
+    "Are there any allowed exceptions or override capabilities for admins or import processes?",
+    "How should the system behave for accounts created via SSO/OAuth where the email already exists? Merge, block, link, or error?",
+    "If an existing user changes their email to one already used by another user, what is the expected behavior?",
+    "Is this change a new feature, a bug fix, or a regression? If a bug, provide repro steps and affected environments/versions.",
+    "Are there any audit/logging requirements when a duplicate-add attempt occurs (e.g., log event, notify admin)?",
+    "List all environments, UI screens, forms, and API endpoints where tests should be executed (web UI create user, profile edit, admin panel, user import API).",
+    "Provide any relevant test data constraints (email domains to allow/block), and whether test accounts exist or need to be created/cleaned up during testing."
+  ]
+}

@@ -1,0 +1,188 @@
+analyze_framework:
+  agent: framework_analyzer
+  description: |
+    Analyze this Playwright JavaScript automation framework and produce a
+    structured conventions summary.
+
+    Framework root: {framework_path}
+
+    === PAGE OBJECT FILES (.js) ===
+    {page_object_code}
+
+    === TEST SPEC FILES (.spec.js) ===
+    {test_file_code}
+
+    === HELPER / FIXTURE FILES ===
+    {helper_code}
+
+    === CONFIG FILES ===
+    {config_code}
+
+    Analyze and return a JSON object with these keys:
+
+    1. "selector_pattern": How selectors are defined (e.g. "const nameSelectors = {{...}} object before class")
+    2. "class_pattern": Class structure (export default class, constructor(page), extends BasePage, etc.)
+    3. "method_pattern": Method style (async, JSDoc comments, console.log, this.page usage)
+    4. "import_pattern": Standard import statements in page objects and tests
+    5. "test_pattern": Test structure (test(), test.beforeEach, test.afterEach, test.describe.configure)
+    6. "naming_conventions": {{
+         "files": "camelCase for pages, C{{id}}-Name.spec.js for tests",
+         "classes": "PascalCase",
+         "methods": "camelCase",
+         "selectors": "camelCase keys inside const nameSelectors object",
+         "folders": "kebab-case portal names"
+       }}
+    7. "existing_pages": List of {{class_name, file_path, portal}} objects
+    8. "existing_selectors": Map of class_name -> [list of selector key names]
+    9. "existing_methods": Map of class_name -> [list of method names]
+    10. "directory_layout": {{
+          "page_objects": "page-objects/{{portal-name}}/pageName.js",
+          "tests": "tests/{{portal-name}}/{{module}}/C{{id}}-Name.spec.js",
+          "helpers": "fixtures/helpers/helperFunctions.js",
+          "config": "config-data/data-config.js, config-data/user-config.js"
+        }}
+    11. "helper_functions": List of exported helper function names
+    12. "config_keys": Important config keys (environmentURL, testConfig, etc.)
+
+  expected_output: |
+    A strictly valid JSON object with the 12 keys described above.
+
+generate_playwright_code:
+  agent: code_generator
+  description: |
+    Generate Playwright JavaScript code for a test case, matching the target
+    framework's exact conventions.
+
+    === TEST CASE ===
+    Test Case ID: {test_case_id}
+    Test Case Title: {test_case_title}
+
+    Preconditions:
+    {preconditions}
+
+    Test Steps:
+    {test_steps}
+
+    Expected Results:
+    {expected_results}
+
+    Test Data:
+    {test_data}
+
+    === TARGET FRAMEWORK CONVENTIONS ===
+    {framework_analysis}
+
+    === EXISTING PAGE OBJECT CODE (DO NOT DUPLICATE) ===
+    {existing_page_code}
+
+    === TARGET PATHS ===
+    Page object file: {target_page_path}
+    Test spec file: {target_test_path}
+
+    === INSTRUCTIONS ===
+
+    Generate JavaScript code ONLY. No TypeScript. No Python.
+
+    Follow these exact patterns from the target framework:
+
+    SELECTOR PATTERN:
+    ```javascript
+    const pageNameSelectors = {{
+        selectorName: `CSS or XPath selector`,
+        anotherSelector: `#id-selector`,
+    }};
+    ```
+
+    CLASS PATTERN:
+    ```javascript
+    export default class PageName {{
+        constructor(page) {{
+            this.page = page;
+        }}
+
+        async methodName() {{
+            await this.page.locator(pageNameSelectors.selectorName).click({{ timeout: 10000 }});
+        }}
+    }}
+    ```
+
+    TEST PATTERN:
+    ```javascript
+    import {{ test }} from '@playwright/test';
+    import {{ startErrorMonitor }} from '../../../fixtures/helpers/helperFunctions.js';
+    import {{ userConfig }} from '../../../config-data/user-config.js';
+    import {{ dataConfig }} from '../../../config-data/data-config.js';
+    import LoginOktaPage from '../../../page-objects/login-okta/loginOktaPage.js';
+    import PageName from '../../../page-objects/portal-name/pageName.js';
+
+    test.beforeEach(async ({{ page }}) => {{
+        startErrorMonitor(page);
+    }});
+
+    test.afterEach(async () => {{
+        console.log('\n⏳ Waiting ' + dataConfig.testConfig.afterEachDelay + 'ms before next test...');
+        await new Promise(resolve => setTimeout(resolve, dataConfig.testConfig.afterEachDelay));
+    }});
+
+    test.describe.configure({{ retries: dataConfig.testConfig.retries }});
+
+    test("{test_case_id} - Test Description", async ({{ page }}) => {{
+        const loginOktaPage = new LoginOktaPage(page);
+        const pageName = new PageName(page);
+
+        // Arrange: Navigate and login
+        await pageName.openPortal();
+        await loginOktaPage.oktaLogin(userConfig.user.username, userConfig.user.password);
+
+        // Act: Perform test actions
+        await pageName.someAction();
+
+        // Assert: Verify results
+        // assertions here
+
+        await loginOktaPage.closePage();
+    }});
+    ```
+
+    Generate TWO code sections:
+
+    SECTION 1 - PAGE OBJECT CODE (new selectors + new methods to APPEND):
+    - Check existing selectors listed above. DO NOT regenerate any that already exist.
+    - Generate ONLY missing selectors as new keys in the selectors object.
+    - Generate ONLY missing async methods following the framework pattern.
+    - Follow DRY: if an existing method does what's needed, reference it.
+
+    SECTION 2 - TEST SPEC FILE (complete .spec.js file):
+    - Follow Arrange-Act-Assert pattern.
+    - Use exact test lifecycle: test.beforeEach with startErrorMonitor,
+      test.afterEach with delay, test.describe.configure with retries.
+    - Import page objects with correct relative paths.
+    - Import userConfig and dataConfig.
+    - Test name format: "{test_case_id} - Description"
+    - End test with loginOktaPage.closePage().
+
+    Output Format:
+    Return a JSON object:
+    {{
+      "page_object": {{
+        "file_path": "{target_page_path}",
+        "class_name": "ClassName",
+        "new_selectors": "JavaScript code string with ONLY new selector key-value pairs to add to the selectors object",
+        "new_methods": "JavaScript code string with ONLY new async methods to add inside the class",
+        "is_new_file": true/false
+      }},
+      "test_file": {{
+        "file_path": "{target_test_path}",
+        "code": "Complete JavaScript .spec.js test file code string"
+      }},
+      "summary": {{
+        "reused_selectors": ["list of existing selector names reused"],
+        "reused_methods": ["list of existing method names reused"],
+        "new_selectors": ["list of new selector names created"],
+        "new_methods": ["list of new method names created"]
+      }}
+    }}
+
+  expected_output: |
+    A strictly valid JSON object with page_object, test_file, and summary keys.
+  output_file: "generated_code.json"

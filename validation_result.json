@@ -1,0 +1,28 @@
+{
+  "status": "needs_more_info",
+  "reason": "The ticket describes a testable functional constraint (prevent adding the same email to different users) but lacks acceptance criteria and details needed to design reliable test cases (flows, scope, expected messages, system boundaries).",
+  "keywords_detected": [
+    "email",
+    "address",
+    "user",
+    "same",
+    "can't be added",
+    "duplicate"
+  ],
+  "questions": [
+    "What is the explicit acceptance criteria? (e.g., system must prevent creation of a second user with an existing email and show X error message).",
+    "Should email uniqueness be enforced globally across the entire system, per-tenant/customer, or per-organization? Explain the scope.",
+    "Which user actions/endpoints should enforce this rule? (e.g., user self-registration, admin create user, update email, API endpoints, bulk import).",
+    "What is the expected user-facing error message or response and HTTP status/code for API calls when a duplicate email is attempted?",
+    "How should case sensitivity, whitespace, and normalization be handled? (e.g., 'User@Email.com' = 'user@email.com', trim leading/trailing spaces).",
+    "Are there any allowed exceptions or override capabilities for admins or import processes?",
+    "How should the system behave for accounts created via SSO/OAuth where the email already exists? Merge, block, link, or error?",
+    "If an existing user changes their email to one already used by another user, what is the expected behavior?",
+    "Is this change a new feature, a bug fix, or a regression? If a bug, provide repro steps and affected environments/versions.",
+    "Are there any audit/logging requirements when a duplicate-add attempt occurs (e.g., log event, notify admin)?",
+    "List all environments, UI screens, forms, and API endpoints where tests should be executed (web UI create user, profile edit, admin panel, user import API).",
+    "Provide any relevant test data constraints (email domains to allow/block), and whether test accounts exist or need to be created/cleaned up during testing."
+  ],
+  "summary": "",
+  "key_requirements": []
+}
